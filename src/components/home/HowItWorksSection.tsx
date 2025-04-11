@@ -11,12 +11,12 @@ const steps = [
   {
     icon: <FileSearch className="h-8 w-8 text-white" />,
     title: 'AI Analysis',
-    description: 'Our AI analyzes your resume's structure, content, and formatting to identify improvement areas.'
+    description: "Our AI analyzes your resume's structure, content, and formatting to identify improvement areas."
   },
   {
     icon: <FileText className="h-8 w-8 text-white" />,
     title: 'Add Job Description',
-    description: 'Paste the job description you're targeting to receive tailored optimization suggestions.'
+    description: "Paste the job description you're targeting to receive tailored optimization suggestions."
   },
   {
     icon: <FileCheck className="h-8 w-8 text-white" />,
