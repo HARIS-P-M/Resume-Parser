@@ -34,9 +34,13 @@ const features = [
     description: 'Your data is encrypted and we never share your information with third parties.'
   }
 ];
+// FeaturesSection.jsx
+import { Element } from 'react-scroll';
 
 const FeaturesSection = () => {
   return (
+    <Element name="features">
+      <section className="py-20 bg-white">
     <section className="py-20 bg-white">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -68,6 +72,8 @@ const FeaturesSection = () => {
         </div>
       </div>
     </section>
+    </section>
+    </Element>
   );
 };
 

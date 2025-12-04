@@ -1,162 +1,97 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Upload, Plus, File, FileText, Trash2 } from 'lucide-react';
+import { Upload, FileText, Trash2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
-const ResumeUpload = () => {
-  const [dragActive, setDragActive] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+interface ResumeUploadProps {
+  onUploadComplete?: (files: FileList) => void;
+  multiple?: boolean;
+}
+
+const ResumeUpload = ({ onUploadComplete, multiple = false }: ResumeUploadProps) => {
+  const [uploadedFiles, setUploadedFiles] = useState<FileList | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    
-    const files = e.dataTransfer.files;
-    handleFiles(files);
-  };
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    if (e.target.files) {
-      handleFiles(e.target.files);
-    }
-  };
+    const files = e.target.files;
+    if (!files?.length) return;
 
-  const handleFiles = (files: FileList) => {
-    if (files && files[0]) {
-      const file = files[0];
-      const fileType = file.type;
-      
-      if (fileType === 'application/pdf' || 
-          fileType === 'application/msword' || 
-          fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-          fileType === 'text/plain') {
-        setUploadedFile(file);
-        toast({
-          title: "Resume uploaded successfully",
-          description: `${file.name} has been uploaded and is ready for analysis.`,
-        });
-      } else {
-        toast({
-          title: "Invalid file format",
-          description: "Please upload a PDF, DOCX, or TXT file.",
-          variant: "destructive",
-        });
-      }
-    }
-  };
+    const validTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain'
+    ];
 
-  const removeFile = () => {
-    setUploadedFile(null);
+    // Validate all files
+    const invalidFiles = Array.from(files).filter(file => !validTypes.includes(file.type));
+    if (invalidFiles.length > 0) {
+      toast({
+        title: "Invalid File Type",
+        description: "Please upload only PDF, DOCX, or TXT files.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUploadedFiles(files);
     toast({
-      title: "File removed",
-      description: "Your resume has been removed.",
+      title: "Resumes Uploaded",
+      description: `${files.length} file(s) ready for analysis.`,
     });
+  };
+
+  const handleAnalyze = async () => {
+    if (!uploadedFiles) return;
+    setIsLoading(true);
+    onUploadComplete?.(uploadedFiles);
+    setIsLoading(false);
   };
 
   return (
     <div className="p-6 bg-white rounded-xl resume-shadow">
-      <h2 className="text-2xl font-semibold text-resume-blue-800 mb-4">Upload Your Resume</h2>
-      
-      {!uploadedFile ? (
-        <div 
-          className={`border-2 border-dashed rounded-lg p-10 text-center transition-colors ${
-            dragActive 
-              ? 'border-resume-blue-500 bg-resume-blue-50' 
-              : 'border-gray-300 hover:border-resume-blue-300 hover:bg-resume-blue-50/30'
-          }`}
-          onDragEnter={handleDrag}
-          onDragLeave={handleDrag}
-          onDragOver={handleDrag}
-          onDrop={handleDrop}
-        >
-          <div className="flex flex-col items-center justify-center space-y-4">
-            <div className="p-4 bg-resume-blue-50 rounded-full">
-              <Upload className="h-8 w-8 text-resume-blue-600" />
-            </div>
-            
-            <div>
-              <p className="text-lg font-medium text-gray-700">
-                Drag and drop your resume here
-              </p>
-              <p className="text-gray-500 mt-1">
-                Supported formats: PDF, DOCX, TXT
-              </p>
-            </div>
-            
-            <div className="relative">
-              <Button type="button" className="bg-resume-blue-600 hover:bg-resume-blue-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Browse Files
-              </Button>
-              <input 
-                type="file" 
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
-                onChange={handleChange}
-                accept=".pdf,.doc,.docx,.txt"
-              />
-            </div>
-          </div>
+      <div className="flex items-center mb-4">
+        <div className="p-2 bg-resume-blue-50 rounded-lg mr-3">
+          <Upload className="h-5 w-5 text-resume-blue-600" />
         </div>
-      ) : (
-        <div className="border rounded-lg p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <div className="p-3 bg-resume-blue-50 rounded-lg mr-4">
-                <FileText className="h-6 w-6 text-resume-blue-600" />
-              </div>
-              
-              <div>
-                <p className="font-medium text-gray-800">{uploadedFile.name}</p>
-                <p className="text-sm text-gray-500">
-                  {(uploadedFile.size / 1024).toFixed(1)} KB • {
-                    uploadedFile.type === 'application/pdf' 
-                      ? 'PDF' 
-                      : uploadedFile.type.includes('word') 
-                        ? 'DOCX' 
-                        : 'TXT'
-                  }
-                </p>
+        <h2 className="text-2xl font-semibold text-resume-blue-800">
+          {multiple ? 'Upload Resumes' : 'Upload Resume'}
+        </h2>
+      </div>
+      
+      <input 
+        type="file" 
+        accept=".pdf,.doc,.docx,.txt" 
+        onChange={handleChange} 
+        multiple={multiple}
+        className="mb-4" 
+      />
+      
+      {uploadedFiles && (
+        <div className="space-y-3 mb-4">
+          {Array.from(uploadedFiles).map((file, index) => (
+            <div key={index} className="flex justify-between items-center border rounded-lg p-3">
+              <div className="flex items-center gap-3">
+                <FileText className="h-5 w-5 text-resume-blue-600" />
+                <span>{file.name}</span>
               </div>
             </div>
-            
-            <Button 
-              variant="ghost" 
-              size="icon"
-              onClick={removeFile}
-              className="text-gray-500 hover:text-red-500"
-            >
-              <Trash2 className="h-5 w-5" />
-            </Button>
-          </div>
-          
-          <div className="mt-6">
-            <Button type="button" className="w-full bg-resume-blue-600 hover:bg-resume-blue-700">
-              Analyze Resume
-            </Button>
-          </div>
+          ))}
+          <Button variant="ghost" onClick={() => setUploadedFiles(null)} className="w-full">
+            <Trash2 className="text-red-600 w-4 h-4 mr-2" />
+            Clear All
+          </Button>
         </div>
       )}
-      
-      <div className="mt-6">
-        <p className="text-sm text-gray-500">
-          <span className="font-medium">Privacy Note:</span> Your resume data is encrypted and never shared with third parties.
-        </p>
-      </div>
+
+      <Button
+        className="w-full bg-resume-blue-600 hover:bg-resume-blue-700"
+        disabled={!uploadedFiles || isLoading}
+        onClick={handleAnalyze}
+      >
+        {isLoading ? "Analyzing..." : multiple ? "Analyze Resumes" : "Analyze Resume"}
+      </Button>
     </div>
   );
 };

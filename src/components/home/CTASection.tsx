@@ -32,7 +32,7 @@ const CTASection = () => {
               </div>
               
               <p className="mt-6 text-resume-blue-100 text-sm">
-                No credit card required. Free analysis for your first resume.
+                No credit card required. Free analysis for your resume.
               </p>
             </div>
           </div>

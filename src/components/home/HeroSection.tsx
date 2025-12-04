@@ -25,7 +25,7 @@ const HeroSection = () => {
           
           <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
             <Button size="lg" className="bg-resume-blue-600 hover:bg-resume-blue-700 text-white px-8">
-              <Link to="/dashboard" className="flex items-center">
+              <Link to="/Dashboard" className="flex items-center">
                 Get Started
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
@@ -59,39 +59,8 @@ const HeroSection = () => {
         </div>
       </div>
       
-      {/* Demo Image */}
-      <div className="container mx-auto px-4 pb-16 relative z-10">
-        <div className="max-w-5xl mx-auto rounded-xl overflow-hidden resume-shadow">
-          <div className="w-full h-[400px] bg-white border border-gray-200 rounded-xl flex items-center justify-center">
-            <div className="text-center">
-              <div className="w-full p-8 bg-resume-blue-50 rounded-lg">
-                <div className="flex flex-col md:flex-row gap-6">
-                  <div className="flex-1 bg-white p-6 rounded-lg resume-shadow">
-                    <div className="h-8 w-3/4 bg-resume-blue-100 rounded mb-4"></div>
-                    <div className="space-y-2">
-                      <div className="h-4 bg-gray-100 rounded w-full"></div>
-                      <div className="h-4 bg-gray-100 rounded w-5/6"></div>
-                      <div className="h-4 bg-gray-100 rounded w-4/6"></div>
-                    </div>
-                  </div>
-                  <div className="flex-1 bg-white p-6 rounded-lg resume-shadow">
-                    <div className="h-8 w-3/4 bg-resume-blue-100 rounded mb-4"></div>
-                    <div className="space-y-2">
-                      <div className="h-4 bg-resume-blue-50 rounded w-full"></div>
-                      <div className="h-4 bg-resume-blue-50 rounded w-5/6"></div>
-                      <div className="h-4 bg-resume-blue-50 rounded w-4/6"></div>
-                      <div className="mt-4 p-2 bg-resume-blue-50 border border-resume-blue-100 rounded-lg">
-                        <div className="h-4 w-5/6 bg-white rounded"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
-    </div>
+
   );
 };
 

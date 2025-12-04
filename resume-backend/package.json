@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "nvidia": "^1.0.0"
+  }
+}
